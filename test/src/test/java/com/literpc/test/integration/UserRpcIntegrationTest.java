@@ -1,0 +1,39 @@
+package com.literpc.test.integration;
+
+import com.literpc.test.TestApplication;
+import com.literpc.test.User;
+import com.literpc.test.service.UserRpcCallerService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * RPC集成测试，验证提供者和调用者功能
+ */
+@SpringBootTest(classes = TestApplication.class)
+public class UserRpcIntegrationTest {
+
+    @Autowired
+    private UserRpcCallerService userRpcCallerService;
+
+    /**
+     * 测试健康检查接口
+     */
+    @Test
+    public void testHealthCheck() {
+        String result = userRpcCallerService.callHealthCheck();
+        assertEquals("OK", result, "健康检查接口调用失败");
+    }
+
+    /**
+     * 测试获取用户信息接口
+     */
+    @Test
+    public void testGetUserById() {
+        Long userId = 123L;
+        User result = userRpcCallerService.callGetUserById(userId);
+        System.out.println(result);
+//        assertTrue(result.contains("User: " + userId), "用户信息获取失败");
+    }
+}
