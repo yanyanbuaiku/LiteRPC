@@ -31,4 +31,8 @@ public class UserRpcCallerService {
     public String callHealthCheck() {
         return userServiceClient.healthCheck();
     }
+
+    public User callObject(User user) {
+        return userServiceClient.ObjectTest(user);
+    }
 }

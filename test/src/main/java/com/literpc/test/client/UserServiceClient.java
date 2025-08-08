@@ -22,4 +22,7 @@ public interface UserServiceClient {
      */
     @GetMapping("/health")
     String healthCheck();
+
+    @GetMapping(path = "/object")
+    public User ObjectTest(User user);
 }

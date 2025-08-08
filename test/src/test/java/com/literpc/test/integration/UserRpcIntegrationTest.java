@@ -23,6 +23,7 @@ public class UserRpcIntegrationTest {
     @Test
     public void testHealthCheck() {
         String result = userRpcCallerService.callHealthCheck();
+        System.out.println(result);
         assertEquals("OK", result, "健康检查接口调用失败");
     }
 
@@ -33,6 +34,13 @@ public class UserRpcIntegrationTest {
     public void testGetUserById() {
         Long userId = 123L;
         User result = userRpcCallerService.callGetUserById(userId);
+        System.out.println(result);
+//        assertTrue(result.contains("User: " + userId), "用户信息获取失败");
+    }
+
+    @Test
+    public void testObject() {
+        User result = userRpcCallerService.callObject(new User(999));
         System.out.println(result);
 //        assertTrue(result.contains("User: " + userId), "用户信息获取失败");
     }

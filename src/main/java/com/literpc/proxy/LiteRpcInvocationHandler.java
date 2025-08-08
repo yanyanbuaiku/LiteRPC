@@ -1,6 +1,8 @@
 package com.literpc.proxy;
 
 import com.alibaba.fastjson.JSON;
+import com.literpc.AnnotationHandler.AnnotationMeta;
+import com.literpc.AnnotationHandler.SpringMVCAnnotationParser;
 import com.literpc.annotation.LiteRpcClient;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,39 +48,12 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
         if (Object.class.equals(method.getDeclaringClass())) {
             return ReflectionUtils.invokeMethod(method, proxy, args);
         }
-
         // 获取Spring MVC注解信息
-        RequestMapping requestMapping = method.getAnnotation(RequestMapping.class);
-        GetMapping getMapping = method.getAnnotation(GetMapping.class);
-        PostMapping postMapping = method.getAnnotation(PostMapping.class);
-        PutMapping putMapping = method.getAnnotation(PutMapping.class);
-        DeleteMapping deleteMapping = method.getAnnotation(DeleteMapping.class);
+        AnnotationMeta annotationMeta = SpringMVCAnnotationParser.parseMethodAnnotations(method);
 
-        String[] paths = {};
-        String httpMethod;
 
-        if (requestMapping != null) {
-            paths = requestMapping.value();
-            if (requestMapping.method().length > 0) {
-                httpMethod = requestMapping.method()[0].name();
-            } else {
-                httpMethod = "GET";
-            }
-        } else if (getMapping != null) {
-            paths = getMapping.value();
-            httpMethod = "GET";
-        } else if (postMapping != null) {
-            paths = postMapping.value();
-            httpMethod = "POST";
-        } else if (putMapping != null) {
-            paths = putMapping.value();
-            httpMethod = "PUT";
-        } else if (deleteMapping != null) {
-            paths = deleteMapping.value();
-            httpMethod = "DELETE";
-        } else {
-            throw new IllegalStateException("Method " + method.getName() + " must be annotated with a Spring MVC mapping annotation");
-        }
+        String[] paths = annotationMeta.getPaths();
+        String httpMethod = annotationMeta.getHttpMethod();
 
         String path = paths.length > 0 ? paths[0] : "";
 
@@ -95,6 +70,10 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
 
         // 执行请求（带重试机制）
         return executeWithRetry(() -> doExecuteRequest(httpMethod, url, requestEntity, method.getReturnType(), args));
+    }
+
+    private String[] getPathByAnnotation(RequestMapping requestAnnotation) {
+        return !requestAnnotation.value()[0].isEmpty() ? requestAnnotation.value() : requestAnnotation.path();
     }
 
     private String buildUrl(String path) {
@@ -130,29 +109,50 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
         return null;
     }
 
-    private Object doExecuteRequest(String httpMethod, String url, HttpEntity<Object> requestEntity, Class<?> returnType, Object... uriVariables) {
+    private <T> T doExecuteRequest(String httpMethod, String url, HttpEntity<Object> requestEntity, Class<T> returnType, Object... uriVariables) {
         String method = httpMethod.toUpperCase();
-        ResponseEntity<String> response;
-
-        switch (method) {
-            case "GET":
-                response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, String.class, uriVariables);
-                break;
-            case "POST":
-                response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
-                break;
-            case "PUT":
-                response = restTemplate.exchange(url, HttpMethod.PUT, requestEntity, String.class);
-                break;
-            case "DELETE":
-                response = restTemplate.exchange(url, HttpMethod.DELETE, requestEntity, String.class);
-                break;
-            default:
-                throw new IllegalArgumentException("Unsupported HTTP method: " + method);
+        ResponseEntity<T> response; // 泛型改为 T，与 returnType 一致
+        if (uriVariables == null) {
+            switch (method) {
+                case "GET":
+                    // 直接传入 returnType 作为 responseType，RestTemplate 会自动反序列化
+                    response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, returnType);
+                    break;
+                case "POST":
+                    response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, returnType);
+                    break;
+                case "PUT":
+                    response = restTemplate.exchange(url, HttpMethod.PUT, requestEntity, returnType);
+                    break;
+                case "DELETE":
+                    response = restTemplate.exchange(url, HttpMethod.DELETE, requestEntity, returnType);
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unsupported HTTP method: " + method);
+            }
+        } else {
+            switch (method) {
+                case "GET":
+                    // 直接传入 returnType 作为 responseType，RestTemplate 会自动反序列化
+                    response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, returnType, uriVariables);
+                    break;
+                case "POST":
+                    response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, returnType, uriVariables);
+                    break;
+                case "PUT":
+                    response = restTemplate.exchange(url, HttpMethod.PUT, requestEntity, returnType, uriVariables);
+                    break;
+                case "DELETE":
+                    response = restTemplate.exchange(url, HttpMethod.DELETE, requestEntity, returnType, uriVariables);
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unsupported HTTP method: " + method);
+            }
         }
 
+
         if (response.getStatusCode().is2xxSuccessful()) {
-            return JSON.parseObject(response.getBody(), returnType);
+            return response.getBody(); // 直接返回反序列化后的对象（类型为 T）
         } else {
             throw new RuntimeException("RPC call failed with status code: " + response.getStatusCodeValue() + ", response: " + response.getBody());
         }
