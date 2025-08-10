@@ -13,6 +13,7 @@ import java.util.List;
 
 /**
  * 用于注册LiteRpcClientScanner的ImportBeanDefinitionRegistrar
+ * 使用LiteRpcClientScanner完成接口的扫描
  */
 public class LiteRpcClientScannerRegistrar implements ImportBeanDefinitionRegistrar {
 
@@ -26,12 +27,14 @@ public class LiteRpcClientScannerRegistrar implements ImportBeanDefinitionRegist
         LiteRpcClientScanner scanner = new LiteRpcClientScanner(registry);
 
         // 解析基础包
+        //全类名解析
         List<String> basePackages = new ArrayList<>();
         for (String pkg : attributes.getStringArray("basePackages")) {
             if (StringUtils.hasText(pkg)) {
                 basePackages.add(pkg);
             }
         }
+        //类对象解析
         for (Class<?> clazz : attributes.getClassArray("basePackageClasses")) {
             basePackages.add(ClassUtils.getPackageName(clazz));
         }

@@ -1,0 +1,22 @@
+server:
+  port: 8080  # 服务端口
+
+# 注释：LiteRPC 客户端扫描基础包（当前未启用）
+# lite:
+#   rpc:
+#     base-package: com.literpc.test.client
+
+lite:
+  rpc:
+    default-timeout: 3000  # 默认超时时间（毫秒）
+    default-retry-count: 2  # 默认重试次数
+    default-retry-interval: 500  # 默认重试间隔（毫秒）
+
+spring:
+  application:
+    name: literpc-test-service  # 服务名称（Nacos 中显示的服务名）
+  cloud:
+    nacos:
+      discovery:
+        server-addr: http://192.168.15.130:8848  # Nacos 服务端地址
+        namespace: public  # Nacos 命名空间（默认public）

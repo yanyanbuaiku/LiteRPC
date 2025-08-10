@@ -13,7 +13,7 @@ import java.lang.reflect.Proxy;
  * 用于创建LiteRPC客户端代理对象的FactoryBean
  */
 public class LiteRpcClientFactoryBean<T> implements FactoryBean<T>, InitializingBean {
-    private Class<T> rpcInterface;
+    private final Class<T> rpcInterface;
     private LiteRpcInvocationHandler invocationHandler;
 
     @Autowired
@@ -38,12 +38,14 @@ public class LiteRpcClientFactoryBean<T> implements FactoryBean<T>, Initializing
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public T getObject() throws Exception {
+        //TODO 改造cglib代理
         // 创建JDK动态代理
         return (T) Proxy.newProxyInstance(
                 rpcInterface.getClassLoader(),
-                new Class<?>[]{rpcInterface},
-                invocationHandler
+                new Class<?>[]{rpcInterface},//类的接口
+                invocationHandler//实现了InvocationHandler 的处理器
         );
     }
 

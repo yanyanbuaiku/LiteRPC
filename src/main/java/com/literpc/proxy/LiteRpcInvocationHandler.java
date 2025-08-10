@@ -1,14 +1,9 @@
 package com.literpc.proxy;
 
-import com.alibaba.fastjson.JSON;
 import com.literpc.AnnotationHandler.AnnotationMeta;
 import com.literpc.AnnotationHandler.SpringMVCAnnotationParser;
 import com.literpc.annotation.LiteRpcClient;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.http.*;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.web.client.RestTemplate;
@@ -51,7 +46,6 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
         // 获取Spring MVC注解信息
         AnnotationMeta annotationMeta = SpringMVCAnnotationParser.parseMethodAnnotations(method);
 
-
         String[] paths = annotationMeta.getPaths();
         String httpMethod = annotationMeta.getHttpMethod();
 
@@ -62,8 +56,9 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
 
         // 构建请求头
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
+//        headers.setContentType(MediaType.APPLICATION_JSON);
 
+        headers.setContentType(new MediaType("application", "x-kryo"));
         // 构建请求参数
         Object requestBody = buildRequestBody(method, null);
         HttpEntity<Object> requestEntity = new HttpEntity<>(requestBody, headers);

@@ -62,11 +62,11 @@
         </dependency>
 
         <!-- FastJSON for serialization -->
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>fastjson</artifactId>
-            <version>1.2.83</version>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>com.alibaba</groupId>-->
+<!--            <artifactId>fastjson</artifactId>-->
+<!--            <version>1.2.83</version>-->
+<!--        </dependency>-->
 
         <!-- AspectJ for AOP support -->
         <dependency>
@@ -84,16 +84,24 @@
         </dependency>
 
         <!-- kryo工具类需要 commons-codec -->
-
         <dependency>
-
             <groupId>commons-codec</groupId>
-
             <artifactId>commons-codec</artifactId>
-
             <version>1.10</version>
-
         </dependency>
+
+        <!-- Nacos服务注册发现 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+            <version>2021.0.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
     </dependencies>
 
     <dependencyManagement>
