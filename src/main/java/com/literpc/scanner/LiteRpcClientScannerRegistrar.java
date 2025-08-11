@@ -2,6 +2,7 @@ package com.literpc.scanner;
 
 import com.literpc.annotation.EnableLiteRpcClients;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ImportBeanDefinitionRegistrar;
 import org.springframework.core.annotation.AnnotationAttributes;
 import org.springframework.core.type.AnnotationMetadata;
@@ -13,7 +14,9 @@ import java.util.List;
 
 /**
  * 用于注册LiteRpcClientScanner的ImportBeanDefinitionRegistrar
+ * 使用LiteRpcClientScanner完成接口的扫描
  */
+@ComponentScan
 public class LiteRpcClientScannerRegistrar implements ImportBeanDefinitionRegistrar {
 
     @Override
@@ -26,12 +29,14 @@ public class LiteRpcClientScannerRegistrar implements ImportBeanDefinitionRegist
         LiteRpcClientScanner scanner = new LiteRpcClientScanner(registry);
 
         // 解析基础包
+        //全类名解析
         List<String> basePackages = new ArrayList<>();
         for (String pkg : attributes.getStringArray("basePackages")) {
             if (StringUtils.hasText(pkg)) {
                 basePackages.add(pkg);
             }
         }
+        //类对象解析
         for (Class<?> clazz : attributes.getClassArray("basePackageClasses")) {
             basePackages.add(ClassUtils.getPackageName(clazz));
         }

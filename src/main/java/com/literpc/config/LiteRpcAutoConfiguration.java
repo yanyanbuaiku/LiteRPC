@@ -2,6 +2,10 @@ package com.literpc.config;
 
 
 import com.literpc.autoconfigure.LiteRpcProperties;
+import com.literpc.kryo.KryoHttpMessageConverter;
+import org.apache.catalina.core.ApplicationContext;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -27,10 +31,10 @@ public class LiteRpcAutoConfiguration {
     @ConditionalOnMissingBean
     public RestTemplate restTemplate() {
         RestTemplate restTemplate = new RestTemplate();
-        // 配置消息转换器，支持JSON格式
-        List<HttpMessageConverter<?>> messageConverters = new ArrayList<>();
-        messageConverters.add(new MappingJackson2HttpMessageConverter());
-        restTemplate.setMessageConverters(messageConverters);
+        System.out.println("使用RPC框架的RestTemplate");
+
+        restTemplate.getMessageConverters().add(new KryoHttpMessageConverter()); // 注册 Kryo 转换器
+//        messageConverters.add(new MappingJackson2HttpMessageConverter());
         return restTemplate;
     }
 }

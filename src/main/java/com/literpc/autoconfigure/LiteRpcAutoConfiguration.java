@@ -1,6 +1,5 @@
 package com.literpc.autoconfigure;
 
-import com.literpc.scanner.LiteRpcClientScanner;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;

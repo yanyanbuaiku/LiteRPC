@@ -16,21 +16,41 @@
     <version>1.0.0</version>
     <name>LiteRPC Test Application</name>
 
+    <!-- 版本属性：统一管理Spring Cloud及组件版本 -->
+    <properties>
+        <java.version>1.8</java.version>
+        <spring-cloud.version>2021.0.8</spring-cloud.version> <!-- 兼容Spring Boot 2.7.x -->
+        <spring-cloud-alibaba.version>2021.0.1.0</spring-cloud-alibaba.version> <!-- 适配Spring Cloud 2021.0.x -->
+    </properties>
+
     <dependencies>
-        <!-- Spring Boot Web -->
+        <!-- Spring Boot Web（基础Web功能） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- LiteRPC Framework -->
+        <!-- Spring Cloud Commons（服务发现、负载均衡等基础功能） -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-commons</artifactId>
+        </dependency>
+
+        <!-- Nacos服务发现（集成服务注册与发现） -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+            <version>${spring-cloud-alibaba.version}</version>
+        </dependency>
+
+        <!-- 自定义LiteRPC框架 -->
         <dependency>
             <groupId>com.literpc</groupId>
             <artifactId>lite-rpc-spring-boot-starter</artifactId>
             <version>1.0.0</version>
         </dependency>
 
-        <!-- Spring Boot Test -->
+        <!-- 测试依赖 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -38,11 +58,37 @@
         </dependency>
     </dependencies>
 
+    <!-- Spring Cloud依赖管理：统一管控所有Spring Cloud组件版本 -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring Cloud核心依赖 -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Spring Cloud Alibaba依赖（可选，若用其他组件可省略） -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <build>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <!-- 确保打包为可执行JAR -->
+<!--                <configuration>-->
+<!--                    <mainClass>com.literpc.test.LiteRpcTestApplication</mainClass> &lt;!&ndash; 替换为你的主类全路径 &ndash;&gt;-->
+<!--                </configuration>-->
             </plugin>
         </plugins>
     </build>

@@ -7,6 +7,17 @@ public class User {
         this.id = id;
     }
 
+    public User() {
+
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                '}';
+    }
+
     public long getId() {
         return id;
     }
