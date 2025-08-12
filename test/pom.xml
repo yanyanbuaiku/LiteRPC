@@ -12,7 +12,7 @@
     </parent>
 
     <groupId>com.literpc.test</groupId>
-    <artifactId>literpc-test</artifactId>
+    <artifactId>lite-rpc-easy-test</artifactId>
     <version>1.0.0</version>
     <name>LiteRPC Test Application</name>
 
@@ -24,6 +24,26 @@
     </properties>
 
     <dependencies>
+
+
+        <!-- 自定义LiteRPC框架 -->
+<!--        <dependency>-->
+<!--            <groupId>com.literpc</groupId>-->
+<!--            <artifactId>lite-rpc-spring-boot-starter</artifactId>-->
+<!--            <version>1.0.0</version>-->
+<!--        </dependency>-->
+        <dependency>
+            <groupId>literpc</groupId>
+            <artifactId>lite-rpc-core</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>literpc</groupId>
+            <artifactId>lite-rpc-nacos</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+
         <!-- Spring Boot Web（基础Web功能） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -43,12 +63,7 @@
             <version>${spring-cloud-alibaba.version}</version>
         </dependency>
 
-        <!-- 自定义LiteRPC框架 -->
-        <dependency>
-            <groupId>com.literpc</groupId>
-            <artifactId>lite-rpc-spring-boot-starter</artifactId>
-            <version>1.0.0</version>
-        </dependency>
+
 
         <!-- 测试依赖 -->
         <dependency>
@@ -56,6 +71,8 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+
+
     </dependencies>
 
     <!-- Spring Cloud依赖管理：统一管控所有Spring Cloud组件版本 -->

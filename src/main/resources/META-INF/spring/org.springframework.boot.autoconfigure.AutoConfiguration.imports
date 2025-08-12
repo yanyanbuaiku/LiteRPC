@@ -1,3 +1,0 @@
-com.literpc.config.LiteRpcAutoConfiguration
-com.literpc.config.NacosRegistryAutoConfiguration
-com.literpc.config.RestTemplateEnhancementConfiguration

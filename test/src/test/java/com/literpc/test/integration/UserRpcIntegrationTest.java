@@ -3,10 +3,13 @@ package com.literpc.test.integration;
 import com.literpc.test.TestApplication;
 import com.literpc.test.User;
 import com.literpc.test.service.UserRpcCallerService;
+import literpc.pathResolver.RpcPathResolver;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,6 +24,9 @@ public class UserRpcIntegrationTest {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired(required = true)
+    private List<RpcPathResolver> resolvers;
 
     /**
      * 测试健康检查接口
