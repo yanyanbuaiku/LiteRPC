@@ -13,8 +13,8 @@ import org.springframework.http.converter.HttpMessageNotWritableException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
-public abstract class AbstractJackson2HttpMessageConverter extends AbstractHttpMessageConverter<Object> {
-    public AbstractJackson2HttpMessageConverter(MediaType application) {
+public abstract class AbstractKryo2HttpMessageConverter extends AbstractHttpMessageConverter<Object> {
+    public AbstractKryo2HttpMessageConverter(MediaType application) {
         super(application);
     }
 
@@ -34,6 +34,7 @@ public abstract class AbstractJackson2HttpMessageConverter extends AbstractHttpM
     protected Object readInternal(Class<?> clazz, HttpInputMessage inputMessage) throws IOException, HttpMessageNotReadableException {
         Kryo kryo = KryoUtil.getInstance();
         try (Input input = new Input(inputMessage.getBody())) {
+//            Thread.sleep(1000);
             return kryo.readClassAndObject(input);
         }
     }
@@ -50,10 +51,15 @@ public abstract class AbstractJackson2HttpMessageConverter extends AbstractHttpM
     @Override
     protected void writeInternal(Object o, HttpOutputMessage outputMessage) throws IOException, HttpMessageNotWritableException {
         Kryo kryo = KryoUtil.getInstance();
+//        try (Output output = new Output(outputMessage.getBody())) {
+//            kryo.writeClassAndObject(output, o);
+//            output.flush();
+//        }
         try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
              Output output = new Output(bos)) {
             kryo.writeClassAndObject(output, o);
             output.flush();
+//            Thread.sleep(1000);
             outputMessage.getBody().write(bos.toByteArray());
         }
     }

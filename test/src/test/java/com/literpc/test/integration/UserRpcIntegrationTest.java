@@ -22,11 +22,7 @@ public class UserRpcIntegrationTest {
     @Autowired
     private UserRpcCallerService userRpcCallerService;
 
-    @Autowired
-    private RestTemplate restTemplate;
 
-    @Autowired(required = true)
-    private List<RpcPathResolver> resolvers;
 
     /**
      * 测试健康检查接口
@@ -48,11 +44,23 @@ public class UserRpcIntegrationTest {
         System.out.println(result);
 //        assertTrue(result.contains("User: " + userId), "用户信息获取失败");
     }
-
+    @Autowired
+    private RestTemplate restTemplate;
     @Test
     public void testObject() {
-        User result = userRpcCallerService.callObject(new User(999));
+        User result = userRpcCallerService.callObject(new User(999,"fasong"));
         System.out.println(result);
 //        assertTrue(result.contains("User: " + userId), "用户信息获取失败");
+    }
+
+    @Test
+    public void testThread() {
+        for (int i = 0; i < 5000; i++) {
+            int finalI = i;
+            new Thread(() -> {
+                userRpcCallerService.callObject(new User(finalI));
+//                System.out.println(result);
+            }).start();
+        }
     }
 }

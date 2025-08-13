@@ -24,7 +24,7 @@ public class RestTemplateEnhancementConfiguration {
         // 如果不存在Kryo转换器，则添加它
         if (!hasKryoConverter) {
             System.out.println("扩展 RestTemplate 的 Kryo 消息转换器");
-            restTemplate.getMessageConverters().add(new KryoHttpMessageConverter());
+//            restTemplate.getMessageConverters().add(new KryoHttpMessageConverter());
         }
         return restTemplate;
     }

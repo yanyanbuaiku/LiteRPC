@@ -1,7 +1,17 @@
 package com.literpc.test;
 
-public class User {
+import java.io.Serializable;
+
+public class User implements Serializable {
     private long id;
+
+
+    public User(long id,String name ) {
+        this.name = name;
+        this.id = id;
+    }
+
+    private String name;
 
     public User(long id) {
         this.id = id;
@@ -15,6 +25,7 @@ public class User {
     public String toString() {
         return "User{" +
                 "id=" + id +
+                ", name='" + name + '\'' +
                 '}';
     }
 
@@ -24,5 +35,13 @@ public class User {
 
     public void setId(long id) {
         this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 }

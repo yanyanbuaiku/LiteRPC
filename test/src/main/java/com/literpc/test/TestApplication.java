@@ -9,6 +9,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.context.ApplicationContext;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
@@ -50,8 +51,8 @@ public class TestApplication {
 
         @GetMapping(path = "/object")
         public User ObjectTest(User user) {
-            System.out.println("object" + user);
-            return new User(123);
+            System.out.println("object　:　" + user);
+            return new User(123, "jieshou");
         }
     }
 }

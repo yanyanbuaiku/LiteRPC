@@ -9,6 +9,7 @@ import literpcNacos.nacos.NacosRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 
@@ -19,6 +20,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @Conditional(NacosRegistryCondition.class)
+@ComponentScan("literpcNacos")
 public class NacosRegistryAutoConfiguration {
 
     @Bean

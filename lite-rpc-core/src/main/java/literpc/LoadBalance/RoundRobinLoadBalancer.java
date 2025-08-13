@@ -1,10 +1,11 @@
 package literpc.LoadBalance;
 
 import literpc.Registry.ServiceInstance;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-
+@Component
 public class RoundRobinLoadBalancer implements LoadBalancer {
     // 原子计数器，记录当前轮询到的索引（线程安全）
     private final AtomicInteger index = new AtomicInteger(0);

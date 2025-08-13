@@ -1,5 +1,6 @@
 package literpc.pathResolver;
 
+import literpc.Registry.ServiceInstance;
 import literpc.annotation.LiteRpcClient;
 
 import java.util.List;
@@ -15,7 +16,7 @@ public interface RpcPathResolver {
      * @param reference 服务引用注解（包含value、version等信息）
      * @return 解析后的服务地址列表（非空，若不支持解析则返回空列表）
      */
-    List<String> resolve(LiteRpcClient reference);
+    List<ServiceInstance> resolve(LiteRpcClient reference);
 
     /**
      * 判断当前解析器是否支持该注解的解析（避免无效执行）

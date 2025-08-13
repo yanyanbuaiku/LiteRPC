@@ -2,9 +2,13 @@ package literpc.proxy;
 
 import literpc.AnnotationHandler.AnnotationMeta;
 import literpc.AnnotationHandler.SpringMVCAnnotationParser;
+import literpc.Registry.ServiceInstance;
 import literpc.annotation.LiteRpcClient;
+import literpc.controller.ServiceListController;
 import literpc.pathResolver.RpcPathResolverChain;
+import literpc.utils.AnnotationUtil;
 import org.springframework.http.*;
+import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.client.RestTemplate;
@@ -12,6 +16,7 @@ import org.springframework.web.client.RestTemplate;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -21,27 +26,33 @@ import java.util.concurrent.TimeUnit;
 public class LiteRpcInvocationHandler implements InvocationHandler {
     private final Class<?> rpcInterface;
     private final String serviceName;
-    private String serviceUrl;
+    //TODO:可封装成服务列表控制器对象，对每一个serviceName进行列表控制，集成负载均衡等功能
+//    private List<ServiceInstance> serviceList;
+//    private final RpcPathResolverChain rpcPathResolverChain;
+
+    private final ServiceListController serviceListController;
     private final int timeout;
     private final int retryCount;
     private final int retryInterval;
     private final RestTemplate restTemplate;
-    private final RpcPathResolverChain rpcPathResolverChain;
+
 
     public LiteRpcInvocationHandler(Class<?> rpcInterface, RestTemplate restTemplate
-            , RpcPathResolverChain rpcPathResolverChain
+            , ServiceListController serviceListController
     ) {
         this.rpcInterface = rpcInterface;
         this.restTemplate = restTemplate;
-        this.rpcPathResolverChain = rpcPathResolverChain;
+//        this.rpcPathResolverChain = rpcPathResolverChain;
+        this.serviceListController = serviceListController;
         LiteRpcClient annotation = rpcInterface.getAnnotation(LiteRpcClient.class);
-        this.serviceName = annotation.name();
+        this.serviceName = AnnotationUtil.parseToName(annotation);
         //TODO serviceUrl为客户端地址请替换
-        this.serviceUrl = rpcPathResolverChain.resolve(annotation).get(0);
+//        this.serviceList = rpcPathResolverChain.resolve(annotation);
 //        this.serviceUrl = annotation.url();
         this.timeout = annotation.timeout();
         this.retryCount = annotation.retryCount();
         this.retryInterval = annotation.retryInterval();
+        serviceListController.addService(annotation);
     }
 
     @Override
@@ -64,11 +75,11 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
 
         // 构建请求头
         HttpHeaders headers = new HttpHeaders();
-//        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setContentType(MediaType.APPLICATION_JSON);
 
-        headers.setContentType(new MediaType("application", "x-kryo"));
+//        headers.setContentType(new MediaType("application", "x-kryo"));
         // 构建请求参数
-        Object requestBody = buildRequestBody(method, null);
+        Object requestBody = buildRequestBody(method, args);
         HttpEntity<Object> requestEntity = new HttpEntity<>(requestBody, headers);
 
         // 执行请求（带重试机制）
@@ -84,14 +95,17 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
         if (path == null || path.isEmpty()) {
             path = "";
         }
+        //TODO 负载均衡从Url切换
 
         // 如果指定了url，则直接使用
-        if (!serviceUrl.isEmpty()) {
-            return serviceUrl + (path.startsWith("/") ? path : ("/" + path));
-        }
+//        if (!serviceListController.isEmpty()) {
+        ServiceInstance instance = serviceListController.getServiceLoadBalance(serviceName);
+        return "http://" + instance.getIp() + ":" + instance.getPort() + (path.startsWith("/") ? path : ("/" + path));
+//            return serviceListController.getServiceList(serviceName) + (path.startsWith("/") ? path : ("/" + path));
+//        }
 
         // 否则通过服务名获取（这里简化处理，实际应该通过服务发现）
-        return "http://" + serviceName + (path.startsWith("/") ? path : ("/" + path));
+//        return "http://" + serviceName + (path.startsWith("/") ? path : ("/" + path));
     }
 
     private Object buildRequestBody(Method method, Object[] args) {
@@ -115,6 +129,22 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
     private <T> T doExecuteRequest(String httpMethod, String url, HttpEntity<Object> requestEntity, Class<T> returnType, Object... uriVariables) {
         String method = httpMethod.toUpperCase();
         ResponseEntity<T> response; // 泛型改为 T，与 returnType 一致
+//        if (requestEntity != null && uriVariables != null) {
+//            MediaType contentType = requestEntity.getHeaders().getContentType();
+//            Class<?> bodyType = uriVariables.getClass();
+//
+//            System.out.println("Request body type: " + bodyType);
+//            System.out.println("Content-Type: " + contentType);
+//
+//            // 手动检查哪个转换器会被选中
+//            for (HttpMessageConverter<?> converter : restTemplate.getMessageConverters()) {
+//                if (converter.canWrite(bodyType, contentType)) {
+//                    System.out.println("将会使用此转换器: " + converter.getClass().getSimpleName());
+//                    break;
+//                }
+//            }
+//        }
+
         if (uriVariables == null) {
             switch (method) {
                 case "GET":
