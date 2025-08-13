@@ -1,7 +1,6 @@
 package literpc.scanner;
 
 import literpc.annotation.EnableLiteRpcClients;
-import literpc.scanner.LiteRpcClientScanner;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ImportBeanDefinitionRegistrar;

@@ -23,7 +23,7 @@ spring:
     nacos:
       discovery:
         enabled: true
-        server-addr: http://192.168.15.130:8848  # Nacos 服务端地址
+        server-addr: http://localhost:8848  # Nacos 服务端地址
         group: DEFAULT_GROUP
         namespace: public  # Nacos 命名空间（默认public）
 

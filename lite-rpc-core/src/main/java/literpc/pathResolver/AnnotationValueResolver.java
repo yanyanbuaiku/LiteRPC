@@ -5,11 +5,8 @@ import literpc.annotation.LiteRpcClient;
 import literpc.utils.AnnotationUtil;
 import literpc.utils.UrlParser;
 import org.springframework.stereotype.Component;
-import sun.net.util.URLUtil;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 

@@ -5,10 +5,13 @@ import literpc.AnnotationHandler.SpringMVCAnnotationParser;
 import literpc.Registry.ServiceInstance;
 import literpc.annotation.LiteRpcClient;
 import literpc.controller.ServiceListController;
-import literpc.pathResolver.RpcPathResolverChain;
 import literpc.utils.AnnotationUtil;
-import org.springframework.http.*;
-import org.springframework.http.converter.HttpMessageConverter;
+import literpc.utils.UrlBuilderUtil;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.client.RestTemplate;
@@ -16,7 +19,6 @@ import org.springframework.web.client.RestTemplate;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -75,8 +77,16 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
 
         // 构建请求头
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
+        switch (httpMethod) {
+            case "GET":
+                break;
+            case "POST":
+            case "PUT":
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported HTTP method: " + httpMethod);
+        }
 //        headers.setContentType(new MediaType("application", "x-kryo"));
         // 构建请求参数
         Object requestBody = buildRequestBody(method, args);
@@ -167,7 +177,8 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
             switch (method) {
                 case "GET":
                     // 直接传入 returnType 作为 responseType，RestTemplate 会自动反序列化
-                    response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, returnType, uriVariables);
+                    String fullUrl = UrlBuilderUtil.buildUrlWithParams(url,requestEntity.getBody());
+                    response = restTemplate.exchange(fullUrl, HttpMethod.GET, requestEntity, returnType,uriVariables);
                     break;
                 case "POST":
                     response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, returnType, uriVariables);

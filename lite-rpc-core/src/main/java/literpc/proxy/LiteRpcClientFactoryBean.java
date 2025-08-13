@@ -3,7 +3,6 @@ package literpc.proxy;
 import literpc.annotation.LiteRpcClient;
 import literpc.controller.ServiceListController;
 import literpc.pathResolver.RpcPathResolverChain;
-import literpc.proxy.LiteRpcInvocationHandler;
 import org.springframework.beans.factory.FactoryBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;

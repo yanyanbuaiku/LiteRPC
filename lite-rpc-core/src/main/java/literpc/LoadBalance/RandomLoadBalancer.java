@@ -1,7 +1,6 @@
 package literpc.LoadBalance;
 
 import literpc.Registry.ServiceInstance;
-import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Random;

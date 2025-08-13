@@ -1,3 +1,44 @@
 /.idea/
-/test/target/
-/target/
+# --- IntelliJ IDEA 特定文件 ---
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.idea_modules/
+
+# --- 编译输出 ---
+**/target/
+build/
+bin/
+*.class
+*.jar
+*.war
+*.ear
+
+# --- 日志文件 ---
+*.log
+logs/
+
+# --- 系统文件 ---
+.DS_Store
+Thumbs.db
+
+# --- 依赖管理 ---
+**/dependency-reduced-pom.xml
+
+# --- 本地环境配置 ---
+*.properties
+*.env
+*.cfg
+*.config
+
+# --- 测试相关 ---
+**/test-output/
+**/surefire-reports/
+**/failsafe-reports/
+
+# --- 其他 ---
+*.swp
+*.bak
+~$*

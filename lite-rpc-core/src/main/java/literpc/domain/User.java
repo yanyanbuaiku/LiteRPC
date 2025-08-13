@@ -1,4 +1,4 @@
-package com.literpc.test;
+package literpc.domain;
 
 import java.io.Serializable;
 
