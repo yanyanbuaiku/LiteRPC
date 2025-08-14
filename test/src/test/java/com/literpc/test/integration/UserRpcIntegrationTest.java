@@ -6,7 +6,7 @@ import com.literpc.test.TestApplication;
 import com.literpc.test.service.UserRpcCallerService;
 import literpc.domain.RpcRequest;
 import literpc.domain.RpcResponse;
-import literpc.domain.User;
+import com.literpc.test.User;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

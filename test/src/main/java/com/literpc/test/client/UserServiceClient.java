@@ -3,12 +3,9 @@ package com.literpc.test.client;
 import literpc.annotation.LiteRpcClient;
 import literpc.domain.RpcRequest;
 import literpc.domain.RpcResponse;
-import literpc.domain.User;
+import com.literpc.test.User;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * RPC客户端接口，用于调用用户服务
@@ -33,5 +30,5 @@ public interface UserServiceClient {
     User ObjectTest(User user);
 
     @PostMapping(path = "/invoke")
-    RpcResponse invoke(RpcRequest request);
+    RpcResponse invoke(@RequestBody RpcRequest request);
 }

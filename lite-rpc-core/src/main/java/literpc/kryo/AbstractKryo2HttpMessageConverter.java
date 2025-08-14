@@ -19,6 +19,15 @@ public abstract class AbstractKryo2HttpMessageConverter extends AbstractHttpMess
     }
 
     /**
+     * Construct an {@code AbstractHttpMessageConverter} with no supported media types.
+     *
+     * @see #setSupportedMediaTypes
+     */
+    public AbstractKryo2HttpMessageConverter() {
+        super(new MediaType("application", "x-kryo"));
+    }
+
+    /**
      * Indicates whether the given class is supported by this converter.
      *
      * @param clazz the class to test for support

@@ -3,7 +3,7 @@ package com.literpc.test.service;
 import com.literpc.test.client.UserServiceClient;
 import literpc.domain.RpcRequest;
 import literpc.domain.RpcResponse;
-import literpc.domain.User;
+import com.literpc.test.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

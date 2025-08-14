@@ -1,16 +1,19 @@
-package literpc.config;
+package literpc.kryo;
 
-import literpc.kryo.KryoHttpMessageConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import javax.annotation.PostConstruct;
+import java.util.List;
 
 @Configuration
 @ConditionalOnBean(RestTemplate.class)
-public class RestTemplateEnhancementConfiguration {
+public class KryoRestTemplateConfiguration implements WebMvcConfigurer {
 
     @Autowired
     private RestTemplate restTemplate;
@@ -24,8 +27,20 @@ public class RestTemplateEnhancementConfiguration {
         // 如果不存在Kryo转换器，则添加它
         if (!hasKryoConverter) {
             System.out.println("扩展 RestTemplate 的 Kryo 消息转换器");
-//            restTemplate.getMessageConverters().add(new KryoHttpMessageConverter());
+            restTemplate.getMessageConverters().add(new KryoHttpMessageConverter());
         }
         return restTemplate;
+    }
+
+    /**
+     * 注册@RequestBody的内容转换器
+     *
+     * @param converters initially an empty list of converters
+     */
+    @Override
+    public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
+        // 添加自定义 CSV 转换器（注意：若需保留默认转换器，应先添加自定义的，再添加默认的）
+        converters.add(new KryoHttpMessageConverter());
+
     }
 }

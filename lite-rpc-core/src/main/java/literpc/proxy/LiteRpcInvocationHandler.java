@@ -87,7 +87,7 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
             default:
                 throw new IllegalArgumentException("Unsupported HTTP method: " + httpMethod);
         }
-//        headers.setContentType(new MediaType("application", "x-kryo"));
+        headers.setContentType(new MediaType("application", "x-kryo"));
         // 构建请求参数
         Object requestBody = buildRequestBody(method, args);
         HttpEntity<Object> requestEntity = new HttpEntity<>(requestBody, headers);
@@ -113,9 +113,6 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
         return "http://" + instance.getIp() + ":" + instance.getPort() + (path.startsWith("/") ? path : ("/" + path));
 //            return serviceListController.getServiceList(serviceName) + (path.startsWith("/") ? path : ("/" + path));
 //        }
-
-        // 否则通过服务名获取（这里简化处理，实际应该通过服务发现）
-//        return "http://" + serviceName + (path.startsWith("/") ? path : ("/" + path));
     }
 
     private Object buildRequestBody(Method method, Object[] args) {

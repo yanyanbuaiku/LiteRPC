@@ -1,5 +1,5 @@
 literpc.autoconfigure.LiteRpcRestTemplateAutoConfiguration
-literpc.config.RestTemplateEnhancementConfiguration
+literpc.kryo.KryoRestTemplateConfiguration
 literpc.autoconfigure.LiteRpcAutoConfiguration
 #literpc.pathResolver.RpcPathResolverChain
 #literpc.pathResolver.AnnotationValueResolver

@@ -1,6 +1,7 @@
 package literpc.autoconfigure;
 
 
+import literpc.kryo.KryoHttpMessageConverter;
 import literpc.property.LiteRpcProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -25,8 +26,8 @@ public class LiteRpcRestTemplateAutoConfiguration {
         RestTemplate restTemplate = new RestTemplate();
         System.out.println("使用RPC框架的RestTemplate");
 
-//        restTemplate.getMessageConverters().add(new KryoHttpMessageConverter()); // 注册 Kryo 转换器
-        restTemplate.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
+        restTemplate.getMessageConverters().add(new KryoHttpMessageConverter()); // 注册 Kryo 转换器
+//        restTemplate.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
         return restTemplate;
     }
 }
