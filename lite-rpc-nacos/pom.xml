@@ -27,19 +27,18 @@
         </dependency>
 
         <!--    RPC框架   -->
-<!--        <dependency>-->
-<!--            <groupId>com.literpc</groupId>-->
-<!--            <artifactId>lite-rpc-spring-boot-starter</artifactId>-->
-<!--            <version>1.0.0</version>-->
-<!--        </dependency>-->
-
-        <!--    RPC框架   -->
         <dependency>
             <groupId>literpc</groupId>
             <artifactId>lite-rpc-core</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
     </dependencies>
+
     <dependencyManagement>
         <dependencies>
             <dependency>

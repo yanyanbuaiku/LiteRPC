@@ -3,11 +3,14 @@ package literpcNacos.pathResolver;
 
 import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.api.naming.NamingService;
+import com.alibaba.nacos.api.naming.listener.EventListener;
+import com.alibaba.nacos.api.naming.listener.NamingEvent;
 import com.alibaba.nacos.api.naming.pojo.Instance;
 import literpc.Registry.ServiceInstance;
 import literpc.annotation.LiteRpcClient;
 import literpc.pathResolver.RpcPathResolver;
 import literpc.utils.AnnotationUtil;
+import literpcNacos.Listener.NacosListener;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -31,10 +34,18 @@ public class NacosPathsResolver implements RpcPathResolver {
 
     @Autowired
     NamingService namingService;
+    @Autowired
+    NacosListener listener;
 
     public NacosPathsResolver() {
     }
 
+    /**
+     * 此方法额外监听了服务变更
+     *
+     * @param reference 服务引用注解（包含value、version等信息）
+     * @return
+     */
     @Override
     public List<ServiceInstance> resolve(LiteRpcClient reference) {
         List<ServiceInstance> allInstances;
@@ -47,6 +58,7 @@ public class NacosPathsResolver implements RpcPathResolver {
                             new ServiceInstance(serviceName
                                     , instance.getIp(), instance.getPort()))
                     .collect(Collectors.toList());
+            namingService.subscribe(serviceName, listener);
         } catch (NacosException e) {
             throw new RuntimeException(e);
         }

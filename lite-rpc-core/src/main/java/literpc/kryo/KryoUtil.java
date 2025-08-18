@@ -3,24 +3,34 @@ package literpc.kryo;
 import com.esotericsoftware.kryo.Kryo;
 import com.esotericsoftware.kryo.io.Input;
 import com.esotericsoftware.kryo.io.Output;
+import com.esotericsoftware.kryo.util.Pool;
 import org.apache.commons.codec.binary.Base64;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.UnsupportedEncodingException;
- 
+
 /**
  * Kryo Utils
  * <p/>
  */
-public class KryoUtil  {
- 
+public class KryoUtil {
+
     private static final String DEFAULT_ENCODING = "UTF-8";
- 
+    private static final Pool<Kryo> KryoPool = new Pool<Kryo>(true, false, 32) {
+        protected Kryo create() {
+            Kryo kryo = new Kryo();
+            //不强制要求注册类
+            kryo.setRegistrationRequired(false);
+            //支持对象循环引用（否则会栈溢出）
+            kryo.setReferences(true);
+            return kryo;
+        }
+    };
+
     //每个线程的 Kryo 实例
     private static final ThreadLocal<Kryo> kryoLocal = ThreadLocal.withInitial(() -> {
         Kryo kryo = new Kryo();
-
         /**
          * 不要轻易改变这里的配置！更改之后，序列化的格式就会发生变化，
          */
@@ -33,25 +43,29 @@ public class KryoUtil  {
         //Fix the NPE bug when deserializing Collections.
 //            ((Kryo.DefaultInstantiatorStrategy) kryo.getInstantiatorStrategy())
 //                    .setFallbackInstantiatorStrategy(new StdInstantiatorStrategy());
-
         return kryo;
     });
- 
+
     /**
      * 获得当前线程的 Kryo 实例
      *
      * @return 当前线程的 Kryo 实例
      */
     public static Kryo getInstance() {
-        return kryoLocal.get();
+//        return kryoLocal.get();
+        return KryoPool.obtain();
     }
- 
+
+    public static void free(Kryo kryo) {
+        KryoPool.free(kryo);
+    }
+
     //-----------------------------------------------
     //          序列化/反序列化对象，及类型信息
     //          序列化的结果里，包含类型的信息
     //          反序列化时不再需要提供类型
     //-----------------------------------------------
- 
+
     /**
      * 将对象【及类型】序列化为字节数组
      *
@@ -62,14 +76,14 @@ public class KryoUtil  {
     public static <T> byte[] writeToByteArray(T obj) {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         Output output = new Output(byteArrayOutputStream);
- 
+
         Kryo kryo = getInstance();
         kryo.writeClassAndObject(output, obj);
         output.flush();
- 
+
         return byteArrayOutputStream.toByteArray();
     }
- 
+
     /**
      * 将对象【及类型】序列化为 String
      * 利用了 Base64 编码
@@ -85,7 +99,7 @@ public class KryoUtil  {
             throw new IllegalStateException(e);
         }
     }
- 
+
     /**
      * 将字节数组反序列化为原对象
      *
@@ -97,11 +111,11 @@ public class KryoUtil  {
     public static <T> T readFromByteArray(byte[] byteArray) {
         ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(byteArray);
         Input input = new Input(byteArrayInputStream);
- 
+
         Kryo kryo = getInstance();
         return (T) kryo.readClassAndObject(input);
     }
- 
+
     /**
      * 将 String 反序列化为原对象
      * 利用了 Base64 编码
@@ -117,12 +131,12 @@ public class KryoUtil  {
             throw new IllegalStateException(e);
         }
     }
- 
+
     //-----------------------------------------------
     //          只序列化/反序列化对象
     //          序列化的结果里，不包含类型的信息
     //-----------------------------------------------
- 
+
     /**
      * 将对象序列化为字节数组
      *
@@ -133,14 +147,14 @@ public class KryoUtil  {
     public static <T> byte[] writeObjectToByteArray(T obj) {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         Output output = new Output(byteArrayOutputStream);
- 
+
         Kryo kryo = getInstance();
         kryo.writeObject(output, obj);
         output.flush();
- 
+
         return byteArrayOutputStream.toByteArray();
     }
- 
+
     /**
      * 将对象序列化为 String
      * 利用了 Base64 编码
@@ -156,7 +170,7 @@ public class KryoUtil  {
             throw new IllegalStateException(e);
         }
     }
- 
+
     /**
      * 将字节数组反序列化为原对象
      *
@@ -169,11 +183,11 @@ public class KryoUtil  {
     public static <T> T readObjectFromByteArray(byte[] byteArray, Class<T> clazz) {
         ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(byteArray);
         Input input = new Input(byteArrayInputStream);
- 
+
         Kryo kryo = getInstance();
         return kryo.readObject(input, clazz);
     }
- 
+
     /**
      * 将 String 反序列化为原对象
      * 利用了 Base64 编码

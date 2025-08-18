@@ -1,4 +1,4 @@
-package com.literpc.test;
+package api.dto;
 
 import java.io.Serializable;
 

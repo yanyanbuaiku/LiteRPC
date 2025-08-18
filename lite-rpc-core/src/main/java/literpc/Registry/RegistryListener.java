@@ -1,5 +1,5 @@
 package literpc.Registry;
 
 public interface RegistryListener {
-    void onEvent();
+    void onEvent(Event event);
 }

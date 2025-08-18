@@ -91,26 +91,17 @@
             <version>1.10</version>
         </dependency>
 
-<!--        &lt;!&ndash; https://mvnrepository.com/artifact/com.esotericsoftware/kryo &ndash;&gt;-->
-<!--        &lt;!&ndash;   kryo序列化    &ndash;&gt;-->
-<!--        <dependency>-->
-<!--            <groupId>com.esotericsoftware</groupId>-->
-<!--            <artifactId>kryo</artifactId>-->
-<!--            <version>5.6.2</version>-->
-<!--        </dependency>-->
-
-<!--        &lt;!&ndash; kryo工具类需要 commons-codec &ndash;&gt;-->
-<!--        <dependency>-->
-<!--            <groupId>commons-codec</groupId>-->
-<!--            <artifactId>commons-codec</artifactId>-->
-<!--            <version>1.10</version>-->
-<!--        </dependency>-->
-
-
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
+        </dependency>
+
+        <!-- CGLIB for proxy support -->
+        <dependency>
+            <groupId>cglib</groupId>
+            <artifactId>cglib</artifactId>
+            <version>3.3.0</version>
         </dependency>
 <!--        <dependency>-->
 <!--            <groupId>org.springframework</groupId>-->

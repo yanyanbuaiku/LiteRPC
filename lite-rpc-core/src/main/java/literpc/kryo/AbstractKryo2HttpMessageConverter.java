@@ -34,7 +34,7 @@ public abstract class AbstractKryo2HttpMessageConverter extends AbstractHttpMess
      * @return {@code true} if supported; {@code false} otherwise
      */
     @Override
-    protected boolean supports( Class<?> clazz) {
+    protected boolean supports(Class<?> clazz) {
         return true;
     }
 
@@ -43,8 +43,9 @@ public abstract class AbstractKryo2HttpMessageConverter extends AbstractHttpMess
     protected Object readInternal(Class<?> clazz, HttpInputMessage inputMessage) throws IOException, HttpMessageNotReadableException {
         Kryo kryo = KryoUtil.getInstance();
         try (Input input = new Input(inputMessage.getBody())) {
-//            Thread.sleep(1000);
             return kryo.readClassAndObject(input);
+        } finally {
+            KryoUtil.free(kryo);
         }
     }
 
@@ -60,16 +61,14 @@ public abstract class AbstractKryo2HttpMessageConverter extends AbstractHttpMess
     @Override
     protected void writeInternal(Object o, HttpOutputMessage outputMessage) throws IOException, HttpMessageNotWritableException {
         Kryo kryo = KryoUtil.getInstance();
-//        try (Output output = new Output(outputMessage.getBody())) {
-//            kryo.writeClassAndObject(output, o);
-//            output.flush();
-//        }
         try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
              Output output = new Output(bos)) {
             kryo.writeClassAndObject(output, o);
             output.flush();
 //            Thread.sleep(1000);
             outputMessage.getBody().write(bos.toByteArray());
+        } finally {
+            KryoUtil.free(kryo);
         }
     }
 }

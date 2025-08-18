@@ -88,17 +88,16 @@ public class SpringMVCAnnotationParser {
                 .findFirst();
 
         // 处理解析结果
-        AnnotationMeta annotationMeta = meta.orElseThrow(() ->
-                new IllegalStateException("Method " + method.getName() + " must be annotated with a Spring MVC mapping annotation")
-        );
 
         // 最终路径（取第一个路径或空串）
-        String path = annotationMeta.paths.length > 0 ? annotationMeta.paths[0] : "";
-        String httpMethod = annotationMeta.httpMethod;
+//        String path = annotationMeta.paths.length > 0 ? annotationMeta.paths[0] : "";
+//        String httpMethod = annotationMeta.httpMethod;
 
         // 后续使用 path 和 httpMethod...
-        System.out.println("Path: " + path + ", HTTP Method: " + httpMethod);
+//        System.out.println("Path: " + path + ", HTTP Method: " + httpMethod);
 
-        return annotationMeta;
+        return meta.orElseThrow(() ->
+                new IllegalStateException("Method " + method.getName() + " must be annotated with a Spring MVC mapping annotation")
+        );
     }
 }

@@ -6,6 +6,7 @@ import literpc.annotation.LiteRpcClient;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -44,5 +45,41 @@ public class RpcPathResolverChain {
         }
         // 所有解析器都不支持时，抛出异常或返回默认值
         throw new IllegalArgumentException("No resolver supports RpcReference: " + reference);
+    }
+
+    /**
+     * 使用本地解析器解析，返回注解直接标注的路径
+     */
+    public List<ServiceInstance> resolveLocal(LiteRpcClient reference) {
+        List<ServiceInstance> RpcPaths = new ArrayList<>();
+        for (RpcPathResolver resolver : resolvers) {
+            if (resolver.getClass() == AnnotationValueResolver.class) {
+                RpcPaths.addAll(resolver.resolve(reference));
+                break;
+            }
+        }
+        if (!RpcPaths.isEmpty()) {
+            return RpcPaths; // 找到可用结果，返回
+        }
+        // 所有解析器都不支持时，抛出异常或返回默认值
+        throw new IllegalArgumentException("No resolver supports RpcReference: " + reference);
+    }
+
+    /**
+     * 使用非本地解析器解析，返回远程注册列表的路径
+     */
+    public List<ServiceInstance> resolveRemote(LiteRpcClient reference) {
+        List<ServiceInstance> RpcPaths = new ArrayList<>();
+        for (RpcPathResolver resolver : resolvers) {
+            if (resolver.getClass() != AnnotationValueResolver.class) {
+                RpcPaths.addAll(resolver.resolve(reference));
+                break;
+            }
+        }
+        if (!RpcPaths.isEmpty()) {
+            return RpcPaths; // 找到可用结果，返回
+        }
+        throw new IllegalArgumentException("No resolver supports RpcReference: " + reference);
+
     }
 }

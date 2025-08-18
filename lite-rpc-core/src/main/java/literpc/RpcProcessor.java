@@ -17,16 +17,16 @@ public class RpcProcessor {
     private RegistryService registryService;
 
     // 服务提供方启动时注册服务
-    public void startServer() {
-        ServiceInstance instance = new ServiceInstance();
-        instance.setServiceName("user-service");
-        instance.setIp("127.0.0.1");
-        instance.setPort(8080);
-        registryService.register(instance); // 实际调用的是Nacos或Eureka的实现
-    }
-
-    // 服务消费方调用时发现服务
-    public List<ServiceInstance> findService(String serviceName) {
-        return registryService.discover(serviceName); // 自动适配配置的注册中心
-    }
+//    public void startServer() {
+//        ServiceInstance instance = new ServiceInstance();
+//        instance.setServiceName("user-service");
+//        instance.setIp("127.0.0.1");
+//        instance.setPort(8080);
+//        registryService.register(instance); // 实际调用的是Nacos或Eureka的实现
+//    }
+//
+//    // 服务消费方调用时发现服务
+//    public List<ServiceInstance> findService(String serviceName) {
+//        return registryService.discover(serviceName); // 自动适配配置的注册中心
+//    }
 }

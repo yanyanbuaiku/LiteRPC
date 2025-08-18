@@ -12,23 +12,20 @@ public class ServiceInstance {
     private int port;           // 实例端口
     private Map<String, String> metadata; // 元数据（如权重、环境）
 
-    public String getServiceName() {
-        return serviceName;
-    }
-
-    public void setServiceName(String serviceName) {
-        this.serviceName = serviceName;
-    }
-
-    public String getIp() {
-        return ip;
-    }
-
     public ServiceInstance(String serviceName, String ip, int port, Map<String, String> metadata) {
         this.serviceName = serviceName;
         this.ip = ip;
         this.port = port;
         this.metadata = metadata;
+    }
+
+    @Override
+    public String toString() {
+        return "ServiceInstance{" +
+                "port=" + port +
+                ", serviceName='" + serviceName + '\'' +
+                ", ip='" + ip + '\'' +
+                '}';
     }
 
     public ServiceInstance(String serviceName, String ip, int port) {
@@ -40,23 +37,4 @@ public class ServiceInstance {
     public ServiceInstance() {
     }
 
-    public void setIp(String ip) {
-        this.ip = ip;
-    }
-
-    public int getPort() {
-        return port;
-    }
-
-    public void setPort(int port) {
-        this.port = port;
-    }
-
-    public Map<String, String> getMetadata() {
-        return metadata;
-    }
-
-    public void setMetadata(Map<String, String> metadata) {
-        this.metadata = metadata;
-    }
 }

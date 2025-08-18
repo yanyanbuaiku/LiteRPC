@@ -39,8 +39,7 @@ public class KryoRestTemplateConfiguration implements WebMvcConfigurer {
      */
     @Override
     public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
-        // 添加自定义 CSV 转换器（注意：若需保留默认转换器，应先添加自定义的，再添加默认的）
+        System.out.println("添加Kryo的 @RequestBody 注解处理器");
         converters.add(new KryoHttpMessageConverter());
-
     }
 }

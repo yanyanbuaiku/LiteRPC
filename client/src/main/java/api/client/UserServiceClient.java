@@ -1,17 +1,16 @@
-package com.literpc.test.client;
+package api.client;
 
+
+import api.dto.User;
 import literpc.annotation.LiteRpcClient;
 import literpc.domain.RpcRequest;
 import literpc.domain.RpcResponse;
-import com.literpc.test.User;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
 
 /**
  * RPC客户端接口，用于调用用户服务
  */
 @LiteRpcClient(name = "literpc-test-service", url = "http://localhost:8080")
-@Component
 public interface UserServiceClient {
 
     /**
@@ -30,5 +29,5 @@ public interface UserServiceClient {
     User ObjectTest(User user);
 
     @PostMapping(path = "/invoke")
-    RpcResponse invoke(@RequestBody RpcRequest request);
+    RpcResponse postBodyTest(@RequestBody RpcRequest request);
 }

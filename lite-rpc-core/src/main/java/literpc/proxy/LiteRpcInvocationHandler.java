@@ -7,6 +7,10 @@ import literpc.annotation.LiteRpcClient;
 import literpc.controller.ServiceListController;
 import literpc.utils.AnnotationUtil;
 import literpc.utils.UrlBuilderUtil;
+import net.sf.cglib.proxy.Callback;
+import net.sf.cglib.proxy.MethodInterceptor;
+import net.sf.cglib.proxy.MethodProxy;
+import org.aopalliance.intercept.MethodInvocation;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -25,7 +29,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * RPC调用处理器，负责实际的远程服务调用逻辑
  */
-public class LiteRpcInvocationHandler implements InvocationHandler {
+public class LiteRpcInvocationHandler implements InvocationHandler, MethodInterceptor {
     private final Class<?> rpcInterface;
     private final String serviceName;
     //TODO:可封装成服务列表控制器对象，对每一个serviceName进行列表控制，集成负载均衡等功能
@@ -56,7 +60,35 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
         this.retryInterval = annotation.retryInterval();
         serviceListController.addService(annotation);
     }
+    @Override
+    public Object intercept(Object obj, Method method, Object[] args, MethodProxy proxy) throws Throwable {
+        // 如果是Object类的方法，直接调用
+        if (Object.class.equals(method.getDeclaringClass())) {
+            return ReflectionUtils.invokeMethod(method, obj, args);
+        }
+        // 获取Spring MVC注解信息
+        AnnotationMeta annotationMeta = SpringMVCAnnotationParser.parseMethodAnnotations(method);
 
+        String[] paths = annotationMeta.getPaths();
+        String httpMethod = annotationMeta.getHttpMethod();
+
+        String path = paths.length > 0 ? paths[0] : "";
+        //TODO 此处处理nacos和负载均衡
+
+        // 构建请求URL
+        String url = buildUrl(path);
+
+        // 构建请求头
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(new MediaType("application", "x-kryo"));
+
+        // 构建请求参数
+        Object requestBody = buildRequestBody(method, args);
+        HttpEntity<Object> requestEntity = new HttpEntity<>(requestBody, headers);
+
+        // 执行请求（带重试机制）
+        return executeWithRetry(() -> doExecuteRequest(httpMethod, url, requestEntity, method.getReturnType(), args));
+    }
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         // 如果是Object类的方法，直接调用
@@ -82,12 +114,14 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
                 break;
             case "POST":
             case "PUT":
-                headers.setContentType(MediaType.APPLICATION_JSON);
+                headers.setContentType(new MediaType("application", "x-kryo"));
                 break;
             default:
                 throw new IllegalArgumentException("Unsupported HTTP method: " + httpMethod);
         }
-        headers.setContentType(new MediaType("application", "x-kryo"));
+//        headers.setContentType(new MediaType("application", "x-kryo"));
+//        headers.setContentType(MediaType.APPLICATION_JSON);
+
         // 构建请求参数
         Object requestBody = buildRequestBody(method, args);
         HttpEntity<Object> requestEntity = new HttpEntity<>(requestBody, headers);
@@ -108,11 +142,9 @@ public class LiteRpcInvocationHandler implements InvocationHandler {
         //TODO 负载均衡从Url切换
 
         // 如果指定了url，则直接使用
-//        if (!serviceListController.isEmpty()) {
+        // if (!serviceListController.isEmpty()) {
         ServiceInstance instance = serviceListController.getServiceLoadBalance(serviceName);
         return "http://" + instance.getIp() + ":" + instance.getPort() + (path.startsWith("/") ? path : ("/" + path));
-//            return serviceListController.getServiceList(serviceName) + (path.startsWith("/") ? path : ("/" + path));
-//        }
     }
 
     private Object buildRequestBody(Method method, Object[] args) {
