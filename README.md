@@ -1,23 +1,25 @@
 # LiteRPC
 
 轻量级RPC框架，类似于OpenFeign，专为Spring Boot 2设计，提供低侵入式的注解支持。
+扩展包支持Nacos注册中心无缝集成
 
 ## 特性
-- 基于Spring Boot 2自动配置
+- 基于Spring Boot 2.7+自动配置
 - 注解驱动的接口定义
 - 支持HTTP/JSON通信
 - 内置重试机制
 - 超时控制
 - 与Spring生态无缝集成
+- 支持Nacos注册中心无缝集成
 
 ## 快速开始
 
 ### 1. 添加依赖
 ```xml
 <dependency>
-    <groupId>com.literpc</groupId>
-    <artifactId>lite-rpc-spring-boot-starter</artifactId>
-    <version>1.0.0</version>
+  <groupId>literpc</groupId>
+  <artifactId>lite-rpc-core</artifactId>
+  <version>1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -38,7 +40,7 @@ lite.rpc.default-retry-interval=1000
 import com.literpc.annotation.LiteRpcClient;
 import com.literpc.annotation.RpcMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
+//此处可不写url,将自动从nacos拉取name对应的服务列表同步
 @LiteRpcClient(name = "user-service", url = "http://localhost:8080")
 public interface UserServiceClient {
 
@@ -65,7 +67,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class UserController {
-
+    //装配时框架拦截生成代理对象
     private final UserServiceClient userServiceClient;
 
     @Autowired
@@ -86,7 +88,7 @@ public class UserController {
 - 用于标记RPC客户端接口
 - 属性:
   - `name`: 服务名称（用于服务发现）
-  - `url`: 直接指定服务URL（如果设置则忽略服务发现）
+  - `url`: 直接指定服务URL列表（如果设置则忽略服务发现）
   - `timeout`: 超时时间(毫秒)
   - `retryCount`: 重试次数
   - `retryInterval`: 重试间隔(毫秒)
@@ -119,14 +121,9 @@ public interface UserServiceClient {
 }
 ```
 
-## 注意事项
-- 目前仅支持JSON格式的请求和响应
-- 方法参数建议使用JavaBean或基本类型
-- 服务端需要提供REST风格的API接口
-
 ## 未来规划
 - 支持更多序列化方式
-- 集成服务发现
-- 添加负载均衡
+- 增加本地缓存
 - 支持熔断降级
 - 增加异步调用支持
+- 更新Spring原生配置支持
